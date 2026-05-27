@@ -52,3 +52,49 @@ export interface RuleNodeData {
 
 export type RuleNode = Node<RuleNodeData>;
 export type RuleEdge = Edge;
+
+export type ContentType = 'submission' | 'comment';
+export type ModerationResult = 'pending' | 'approved' | 'removed' | 'filtered';
+
+export interface SimulationInput {
+  subreddit: string;
+  username: string;
+  accountAgeDays: number;
+  karma: number;
+  flairText: string;
+  isModerator: boolean;
+  contentType: ContentType;
+  title: string;
+  body: string;
+}
+
+export interface SimulationStateSnapshot {
+  flairText: string;
+  moderationResult: ModerationResult;
+}
+
+export interface RuleEvaluationResult {
+  matched: boolean;
+  reasons: string[];
+}
+
+export interface ExecutionTraceItem {
+  ruleId: string;
+  ruleName: string;
+  status: 'matched' | 'failed' | 'executing';
+  reasons: string[];
+  actions: string[];
+  timestamp: number;
+}
+
+export interface SimulationRunResult {
+  trace: ExecutionTraceItem[];
+  finalResult: ModerationResult;
+  warnings: string[];
+  loopDetected: boolean;
+  finalState: SimulationStateSnapshot;
+}
+
+export type PlaybackStatus = 'idle' | 'playing' | 'paused' | 'completed';
+export type NodePlaybackState = 'idle' | 'executing' | 'matched' | 'failed' | 'completed';
+export type EdgePlaybackState = 'idle' | 'active' | 'traversed' | 'cycle';

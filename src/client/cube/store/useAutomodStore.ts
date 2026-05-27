@@ -3,7 +3,18 @@ import { sampleYaml } from '../lib/sampleYaml';
 import { parseAutomodYaml } from '../lib/parseAutomod';
 import { detectRelationships } from '../lib/detectRelationships';
 import { buildGraph } from '../lib/buildGraph';
-import type { AutomodRule, GraphStats, RuleEdge, RuleNode, RuleRelationship } from '../types/automod';
+import { runSimulation } from '../lib/runSimulation';
+import { workflowSamples, type WorkflowSampleId } from '../lib/workflowSamples';
+import type {
+  AutomodRule,
+  ExecutionTraceItem,
+  GraphStats,
+  ModerationResult,
+  RuleEdge,
+  RuleNode,
+  RuleRelationship,
+  SimulationInput,
+} from '../types/automod';
 
 interface AutomodState {
   yamlText: string;
@@ -15,9 +26,18 @@ interface AutomodState {
   parseError: string | undefined;
   selectedRuleId: string | undefined;
   highlightedRuleIds: string[];
+  simulationInput: SimulationInput;
+  executionTrace: ExecutionTraceItem[];
+  finalModerationResult: ModerationResult;
+  workflowWarnings: string[];
+  loopDetected: boolean;
   setYamlText: (yaml: string) => void;
   parseYaml: () => void;
   setSelectedRuleId: (ruleId?: string) => void;
+  loadSample: (sampleId: WorkflowSampleId) => void;
+  setSimulationInput: <K extends keyof SimulationInput>(key: K, value: SimulationInput[K]) => void;
+  runSimulation: () => void;
+  resetSimulation: () => void;
 }
 
 const emptyStats: GraphStats = {
@@ -25,6 +45,18 @@ const emptyStats: GraphStats = {
   totalRelationships: 0,
   orphanRules: 0,
   actionCounts: {},
+};
+
+const defaultSimulationInput: SimulationInput = {
+  subreddit: 'testsub',
+  username: 'test_user',
+  accountAgeDays: 1,
+  karma: 10,
+  flairText: '',
+  isModerator: false,
+  contentType: 'submission',
+  title: 'free crypto giveaway',
+  body: 'visit scam link now',
 };
 
 function findConnectedRuleIds(ruleId: string, edges: RuleEdge[]): string[] {
@@ -59,6 +91,11 @@ export const useAutomodStore = create<AutomodState>((set, get) => ({
   parseError: undefined,
   selectedRuleId: undefined,
   highlightedRuleIds: [],
+  simulationInput: defaultSimulationInput,
+  executionTrace: [],
+  finalModerationResult: 'pending',
+  workflowWarnings: [],
+  loopDetected: false,
   setYamlText: (yamlText) => set({ yamlText }),
   parseYaml: () => {
     const { yamlText } = get();
@@ -72,6 +109,10 @@ export const useAutomodStore = create<AutomodState>((set, get) => ({
         nodes: [],
         edges: [],
         stats: emptyStats,
+        executionTrace: [],
+        finalModerationResult: 'pending',
+        workflowWarnings: [],
+        loopDetected: false,
       });
       return;
     }
@@ -88,6 +129,10 @@ export const useAutomodStore = create<AutomodState>((set, get) => ({
       parseError: undefined,
       selectedRuleId: undefined,
       highlightedRuleIds: [],
+      executionTrace: [],
+      finalModerationResult: 'pending',
+      workflowWarnings: [],
+      loopDetected: false,
     });
   },
   setSelectedRuleId: (selectedRuleId) => {
@@ -95,4 +140,39 @@ export const useAutomodStore = create<AutomodState>((set, get) => ({
     const highlightedRuleIds = selectedRuleId ? findConnectedRuleIds(selectedRuleId, edges) : [];
     set({ selectedRuleId, highlightedRuleIds });
   },
+  loadSample: (sampleId) => {
+    const nextSample = workflowSamples.find((sample) => sample.id === sampleId);
+    if (!nextSample) return;
+    set({ yamlText: nextSample.yaml });
+    setTimeout(() => get().parseYaml(), 0);
+  },
+  setSimulationInput: (key, value) => {
+    set((state) => ({
+      simulationInput: {
+        ...state.simulationInput,
+        [key]: value,
+      },
+    }));
+  },
+  runSimulation: () => {
+    const { rules, simulationInput } = get();
+    const result = runSimulation(rules, simulationInput);
+    set({
+      executionTrace: result.trace,
+      finalModerationResult: result.finalResult,
+      workflowWarnings: result.warnings,
+      loopDetected: result.loopDetected,
+      simulationInput: {
+        ...simulationInput,
+        flairText: result.finalState.flairText,
+      },
+    });
+  },
+  resetSimulation: () =>
+    set({
+      executionTrace: [],
+      finalModerationResult: 'pending',
+      workflowWarnings: [],
+      loopDetected: false,
+    }),
 }));
