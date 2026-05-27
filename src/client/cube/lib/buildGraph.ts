@@ -33,7 +33,15 @@ export function buildGraph(rules: AutomodRule[], relationships: RuleRelationship
         stroke: relationship.strength === 'hard' ? '#60a5fa' : '#64748b',
         strokeWidth: relationship.strength === 'hard' ? 2.2 : 1.4,
       },
-      labelStyle: { fill: '#cbd5e1', fontSize: 11 },
+      labelStyle: { fill: 'rgba(255,255,255,0.75)', fontSize: 11, fontWeight: 500 },
+      labelBgPadding: [8, 4],
+      labelBgBorderRadius: 8,
+      labelBgStyle: {
+        fill: 'rgba(15, 23, 42, 0.55)',
+        stroke: 'rgba(255,255,255,0.08)',
+        strokeWidth: 1,
+        filter: 'drop-shadow(0 6px 18px rgba(0,0,0,0.35))',
+      },
       markerEnd: { type: MarkerType.ArrowClosed, color: relationship.strength === 'hard' ? '#60a5fa' : '#64748b' },
       data: { relationshipType: relationship.type },
     };
