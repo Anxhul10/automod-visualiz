@@ -1,5 +1,6 @@
-import { useEffect, useMemo } from 'react';
-import ReactFlow, { Background, Controls, MiniMap, type Edge, type Node, useEdgesState, useNodesState } from 'reactflow';
+import { useEffect, useMemo, useRef } from 'react';
+import type { ReactFlowInstance } from 'reactflow';
+import ReactFlow, { Background, Controls, type Edge, type Node, useEdgesState, useNodesState } from 'reactflow';
 import { Card } from './ui/card';
 import type { EdgePlaybackState, RuleEdge, RuleNode } from '../types/automod';
 import RuleNodeComponent from './RuleNode';
@@ -35,8 +36,19 @@ interface GraphViewProps {
 }
 
 export function GraphView({ nodes, edges, selectedRuleId, highlightedRuleIds, onNodeSelect, playback }: GraphViewProps) {
+  const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const flowRef = useRef<ReactFlowInstance | null>(null);
+  const fitRafRef = useRef<number | null>(null);
   const [flowNodes, setFlowNodes, onNodesChange] = useNodesState(nodes);
   const [flowEdges, setFlowEdges, onEdgesChange] = useEdgesState(edges);
+
+  const requestFitView = (duration = 200) => {
+    if (!flowRef.current) return;
+    if (fitRafRef.current) cancelAnimationFrame(fitRafRef.current);
+    fitRafRef.current = requestAnimationFrame(() => {
+      flowRef.current?.fitView({ padding: 0.2, duration });
+    });
+  };
 
   useEffect(() => {
     setFlowNodes(nodes);
@@ -45,6 +57,25 @@ export function GraphView({ nodes, edges, selectedRuleId, highlightedRuleIds, on
   useEffect(() => {
     setFlowEdges(edges);
   }, [edges, setFlowEdges]);
+
+  // Refits graph when the WebView container resizes (embedded <-> fullscreen, mobile rotations, etc.)
+  useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() => requestFitView(250));
+    observer.observe(el);
+    const onWindowResize = () => requestFitView(250);
+    window.addEventListener('resize', onWindowResize);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', onWindowResize);
+    };
+  }, []);
+
+  // When nodes/edges are first populated, refit once so embedded + fullscreen both look good.
+  useEffect(() => {
+    if (nodes.length > 0) requestFitView(0);
+  }, [nodes.length, edges.length]);
 
   const highlighted = useMemo(() => new Set(highlightedRuleIds), [highlightedRuleIds]);
   const matchedSet = useMemo(() => new Set(playback?.matchedRuleIds ?? []), [playback?.matchedRuleIds]);
@@ -120,20 +151,23 @@ export function GraphView({ nodes, edges, selectedRuleId, highlightedRuleIds, on
 
   return (
     <Card className="h-full overflow-hidden">
-      <div className="h-full min-h-[420px]">
+      <div ref={wrapperRef} className="h-full min-h-[320px]">
         <ReactFlow
           fitView
           nodes={renderedNodes}
           edges={renderedEdges}
           nodeTypes={nodeTypes}
           edgeTypes={edgeTypes}
+          onInit={(instance) => {
+            flowRef.current = instance;
+            requestFitView(0);
+          }}
           onNodesChange={onNodesChange}
           onEdgesChange={onEdgesChange}
           onNodeClick={(_, node) => onNodeSelect(node.id)}
           onPaneClick={() => onNodeSelect(undefined)}
           defaultEdgeOptions={{ type: 'smoothstep' }}
         >
-          <MiniMap className="!bg-slate-950/70" pannable zoomable />
           <Controls className="!bg-slate-900 !border !border-white/10 !rounded-lg" />
           <Background color="#1e293b" gap={20} />
         </ReactFlow>

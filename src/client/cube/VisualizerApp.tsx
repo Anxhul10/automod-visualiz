@@ -43,40 +43,38 @@ export function VisualizerApp() {
     console.debug('[cube] Selected node changed', { selectedRuleId });
   }, [selectedRuleId]);
 
-  if (mode === 'sandbox') {
-    return (
-      <main className="min-h-screen bg-slate-950 p-3 text-slate-100">
-        <div className="mb-3 flex items-center gap-2">
-          <button className="inline-flex items-center rounded-md border border-white/20 px-3 py-1.5 text-xs text-slate-200" onClick={() => setMode('visualizer')}>
-            <Network className="mr-1.5 h-3.5 w-3.5" />
-            Visualizer
-          </button>
-          <button className="inline-flex items-center rounded-md border border-blue-500/40 bg-blue-500/20 px-3 py-1.5 text-xs text-blue-100" onClick={() => setMode('sandbox')}>
-            <FlaskConical className="mr-1.5 h-3.5 w-3.5" />
-            Sandbox
-          </button>
-        </div>
-        <SimulationSandbox />
-      </main>
-    );
-  }
-
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100">
-      <div className="px-3 pt-3">
-        <div className="mb-3 flex items-center gap-2">
-          <button className="inline-flex items-center rounded-md border border-blue-500/40 bg-blue-500/20 px-3 py-1.5 text-xs text-blue-100" onClick={() => setMode('visualizer')}>
-            <Network className="mr-1.5 h-3.5 w-3.5" />
-            Visualizer
-          </button>
-          <button className="inline-flex items-center rounded-md border border-white/20 px-3 py-1.5 text-xs text-slate-200" onClick={() => setMode('sandbox')}>
-            <FlaskConical className="mr-1.5 h-3.5 w-3.5" />
-            Sandbox
-          </button>
-        </div>
-      </div>
-      <div className="grid h-screen grid-cols-12 gap-3 p-3">
-        <section className="col-span-4 flex h-full min-h-0 flex-col gap-3">
+    <main className="h-full min-h-[100dvh] bg-slate-950 text-slate-100">
+      <div className="flex h-full min-h-[100dvh] flex-col">
+        <header className="shrink-0 px-2 pt-2 sm:px-3 sm:pt-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              className={`inline-flex items-center rounded-md border px-3 py-1.5 text-xs ${
+                mode === 'visualizer' ? 'border-blue-500/40 bg-blue-500/20 text-blue-100' : 'border-white/20 text-slate-200'
+              }`}
+              onClick={() => setMode('visualizer')}
+            >
+              <Network className="mr-1.5 h-3.5 w-3.5" />
+              Visualizer
+            </button>
+            <button
+              className={`inline-flex items-center rounded-md border px-3 py-1.5 text-xs ${
+                mode === 'sandbox' ? 'border-blue-500/40 bg-blue-500/20 text-blue-100' : 'border-white/20 text-slate-200'
+              }`}
+              onClick={() => setMode('sandbox')}
+            >
+              <FlaskConical className="mr-1.5 h-3.5 w-3.5" />
+              Sandbox
+            </button>
+          </div>
+        </header>
+
+        <div className="flex-1 min-h-0 p-2 sm:p-3">
+          {mode === 'sandbox' ? (
+            <SimulationSandbox />
+          ) : (
+            <div className="grid h-full min-h-0 grid-cols-1 gap-3 lg:grid-cols-12">
+              <section className="order-1 flex min-h-0 flex-col gap-3 lg:order-none lg:col-span-4">
           <div className="flex flex-wrap gap-2">
             <Badge>Total Rules: {stats.totalRules}</Badge>
             <Badge>Total Relationships: {stats.totalRelationships}</Badge>
@@ -102,7 +100,7 @@ export function VisualizerApp() {
           </div>
         </section>
 
-        <section className="col-span-5 h-full min-h-0">
+        <section className="order-2 min-h-[320px] min-h-0 lg:order-none lg:col-span-5">
           <GraphView
             nodes={nodes}
             edges={edges}
@@ -113,9 +111,12 @@ export function VisualizerApp() {
           />
         </section>
 
-        <section className="col-span-3 h-full min-h-0">
+        <section className="order-3 min-h-0 lg:order-none lg:col-span-3">
           <InspectorPanel rule={rules.find((rule) => rule.id === selectedRuleId)} edges={edges} />
         </section>
+            </div>
+          )}
+        </div>
       </div>
     </main>
   );

@@ -70,10 +70,10 @@ export function SimulationSandbox() {
   };
 
   return (
-    <section className="mx-auto flex w-full flex-col">
+    <section className="flex h-full min-h-0 w-full flex-col">
       {parseError ? <div className="mb-4 rounded-xl border border-rose-400/30 bg-rose-500/10 p-3 text-sm text-rose-200">{parseError}</div> : null}
-      <div className="grid min-h-[70vh] gap-4 lg:grid-cols-2">
-        <section className="flex h-full flex-col gap-4 rounded-2xl border border-white/10 bg-white/5 p-4 shadow-[0_20px_60px_-30px_rgba(0,0,0,0.8)] backdrop-blur-xl">
+      <div className="grid flex-1 min-h-0 gap-3 lg:grid-cols-2">
+        <section className="flex min-h-0 flex-col gap-3 rounded-2xl border border-white/10 bg-white/5 p-3 shadow-[0_20px_60px_-30px_rgba(0,0,0,0.8)] backdrop-blur-xl sm:p-4">
           <SimulatorForm input={simulationInput} onFieldChange={setSimulationInput} />
           <FakeRedditPost input={simulationInput} />
           <div>
@@ -81,7 +81,7 @@ export function SimulationSandbox() {
           </div>
         </section>
 
-        <section className="flex min-h-0 flex-col gap-4">
+        <section className="flex min-h-0 flex-col gap-3">
           <PlaybackControls
             status={playbackStatus}
             speedMs={playbackSpeedMs}
@@ -92,7 +92,7 @@ export function SimulationSandbox() {
             onSpeedChange={setPlaybackSpeedMs}
           />
 
-          <div className="h-[42vh] min-h-[320px]">
+          <div className="flex-1 min-h-[320px]">
             <GraphView
               nodes={nodes}
               edges={edges}
