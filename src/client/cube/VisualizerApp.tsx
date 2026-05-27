@@ -26,8 +26,22 @@ export function VisualizerApp() {
   } = useAutomodStore();
 
   useEffect(() => {
+    console.debug('[cube] VisualizerApp mounted');
     parseYaml();
   }, [parseYaml]);
+
+  useEffect(() => {
+    console.debug('[cube] Parsed rules/graph state', {
+      rules: rules.length,
+      nodes: nodes.length,
+      edges: edges.length,
+      parseError,
+    });
+  }, [rules.length, nodes.length, edges.length, parseError]);
+
+  useEffect(() => {
+    console.debug('[cube] Selected node changed', { selectedRuleId });
+  }, [selectedRuleId]);
 
   if (mode === 'sandbox') {
     return (

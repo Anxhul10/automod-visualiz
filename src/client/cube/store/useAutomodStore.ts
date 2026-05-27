@@ -99,9 +99,11 @@ export const useAutomodStore = create<AutomodState>((set, get) => ({
   setYamlText: (yamlText) => set({ yamlText }),
   parseYaml: () => {
     const { yamlText } = get();
+    console.debug('[cube] parseYaml invoked', { yamlLength: yamlText.length });
     const { rules, error } = parseAutomodYaml(yamlText);
 
     if (error) {
+      console.warn('[cube] parseYaml failed', { error });
       set({
         parseError: error,
         rules: [],
@@ -119,6 +121,12 @@ export const useAutomodStore = create<AutomodState>((set, get) => ({
 
     const relationships = detectRelationships(rules);
     const { nodes, edges, stats } = buildGraph(rules, relationships);
+    console.debug('[cube] parseYaml success', {
+      rules: rules.length,
+      relationships: relationships.length,
+      nodes: nodes.length,
+      edges: edges.length,
+    });
 
     set({
       rules,
@@ -138,6 +146,7 @@ export const useAutomodStore = create<AutomodState>((set, get) => ({
   setSelectedRuleId: (selectedRuleId) => {
     const { edges } = get();
     const highlightedRuleIds = selectedRuleId ? findConnectedRuleIds(selectedRuleId, edges) : [];
+    console.debug('[cube] setSelectedRuleId', { selectedRuleId, highlightedCount: highlightedRuleIds.length });
     set({ selectedRuleId, highlightedRuleIds });
   },
   loadSample: (sampleId) => {
