@@ -18,14 +18,14 @@
     "node": ">=22.2.0"
   },
   "dependencies": {
-    "@devvit/start": "0.13.0",
-    "@devvit/web": "0.13.0",
+    "@devvit/start": "0.13.2",
+    "@devvit/web": "0.13.2",
     "@hono/node-server": "2.0.3",
     "@monaco-editor/react": "^4.7.0",
     "@types/dagre": "^0.7.54",
     "@types/js-yaml": "^4.0.9",
     "dagre": "^0.8.5",
-    "devvit": "0.13.0",
+    "devvit": "0.13.2",
     "hono": "4.12.21",
     "js-yaml": "^4.1.1",
     "lucide-react": "^1.16.0",
